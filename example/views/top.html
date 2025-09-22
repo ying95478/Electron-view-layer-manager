@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>顶层视图</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(45deg, #ffecd2, #fcb69f);
+            color: #333;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .layer-info {
+            background: rgba(255,255,255,0.8);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: 3px solid #ff6b6b;
+        }
+        .z-index {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+        .description {
+            font-size: 14px;
+            margin: 5px 0;
+            color: #666;
+        }
+        .crown {
+            font-size: 30px;
+            margin-bottom: 10px;
+            animation: rotate 2s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .highlight {
+            animation: highlight 1s ease-in-out infinite alternate;
+        }
+        @keyframes highlight {
+            from { box-shadow: 0 4px 20px rgba(255,107,107,0.3); }
+            to { box-shadow: 0 4px 30px rgba(255,107,107,0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="layer-info highlight">
+        <div class="crown">👑</div>
+        <div class="z-index">Z-Index: 4</div>
+        <div class="description">顶层视图 (Top View)</div>
+        <div class="description">最高层视图</div>
+        <div class="description">可设置为保持前置</div>
+    </div>
+    
+    <script>
+        console.log('顶层视图已加载 - Z-Index: 4');
+        
+
+        let hue = 0;
+        setInterval(() => {
+            hue = (hue + 1) % 360;
+            document.body.style.background = `linear-gradient(45deg, 
+                hsl(${hue + 30}, 70%, 85%), 
+                hsl(${hue}, 70%, 80%))`;
+        }, 50);
+    </script>
+</body>
+</html>

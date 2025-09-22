@@ -1,0 +1,16 @@
+{
+  "name": "electron-view-layer-manager-example",
+  "version": "1.0.0",
+  "description": "Example application for electron-view-layer-manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "devDependencies": {
+    "electron": "34.4.1"
+  },
+  "dependencies": {
+    "electron-view-layer-manager": "file:../"
+  }
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背景视图</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+        .layer-info {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+        .z-index {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .description {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="layer-info">
+        <div class="z-index">Z-Index: 1</div>
+        <div class="description">背景视图 (Background View)</div>
+        <div class="description">这是最底层的视图</div>
+    </div>
+    
+    <script>
+        console.log('背景视图已加载 - Z-Index: 1');
+        
+        document.addEventListener('DOMContentLoaded', () => {
+
+            setInterval(() => {
+                document.body.style.background = `linear-gradient(45deg, 
+                    hsl(${Math.random() * 30 + 340}, 70%, 60%), 
+                    hsl(${Math.random() * 30 + 350}, 70%, 55%))`;
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

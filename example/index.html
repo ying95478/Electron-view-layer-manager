@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Layer Manager Example</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            overflow: hidden;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+        .info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Electron View Layer Manager 示例</h1>
+        <div class="info">
+            <p>这是一个演示View层级管理器功能的示例应用。</p>
+            <p>您将看到四个不同颜色的视图层，它们会自动演示层级管理的各种功能。</p>
+            <p>请观察控制台输出以了解当前正在执行的操作。</p>
+        </div>
+        <div class="controls">
+            <button onclick="testToTop()">背景视图置顶</button>
+            <button onclick="testToBottom()">背景视图置底</button>
+            <button onclick="testKeepFront()">背景视图保持前置</button>
+            <button onclick="cancelKeepFront()">取消背景视图前置</button>
+            <button onclick="testReload()">重新排列</button>
+            <button onclick="showInfo()">显示层级信息</button>
+        </div>
+        <div class="status" id="status">
+            等待视图加载完成...
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+        
+        function updateStatus(message) {
+            const statusElement = document.getElementById('status');
+            const timestamp = new Date().toLocaleTimeString();
+            statusElement.innerHTML += `<br>[${timestamp}] ${message}`;
+            statusElement.scrollTop = statusElement.scrollHeight;
+        }
+
+        async function testToTop() {
+            updateStatus('用户触发：将背景视图置顶');
+            try {
+                const result = await ipcRenderer.invoke('view-to-top');
+                updateStatus(`结果: ${result ? '成功' : '失败'}`);
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        async function testToBottom() {
+            updateStatus('用户触发：将背景视图置底');
+            try {
+                const result = await ipcRenderer.invoke('view-to-bottom');
+                updateStatus(`结果: ${result ? '成功' : '失败'}`);
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        async function testKeepFront() {
+            updateStatus('用户触发：设置背景视图保持前置');
+            try {
+                const result = await ipcRenderer.invoke('view-keep-front');
+                updateStatus(`结果: ${result ? '成功' : '失败'}`);
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        async function cancelKeepFront() {
+            updateStatus('用户触发：取消背景视图前置');
+            try {
+                const result = await ipcRenderer.invoke('view-cancel-keep-front');
+                updateStatus(`结果: ${result ? '成功' : '失败'}`);
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        async function testReload() {
+            updateStatus('用户触发：重新排列所有视图');
+            try {
+                const result = await ipcRenderer.invoke('view-reload');
+                updateStatus(`结果: ${result ? '成功' : '失败'}`);
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        async function showInfo() {
+            updateStatus('用户触发：显示当前层级信息');
+            try {
+                const info = await ipcRenderer.invoke('view-show-info');
+                if (info) {
+                    updateStatus(`层级信息 - 最大Z-Index: ${info.maxZIndex}, 最小Z-Index: ${info.minZIndex}, 总层数: ${info.totalLayers}`);
+                } else {
+                    updateStatus('获取层级信息失败');
+                }
+            } catch (error) {
+                updateStatus(`错误: ${error.message}`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateStatus('主窗口已加载完成');
+            updateStatus('层级管理器正在初始化...');
+        });
+
+
+        ipcRenderer.on('status-update', (event, message) => {
+            updateStatus(`[主进程] ${message}`);
+        });
+    </script>
+</body>
+</html>
