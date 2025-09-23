@@ -1,6 +1,6 @@
 {
   "name": "electron-view-layer-manager",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "一个更方便进行view层级管理的npm包",
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",
