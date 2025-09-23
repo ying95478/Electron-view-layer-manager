@@ -1,37 +1,37 @@
-# ElectronViewLayerManager主要用于Electron WebContentsView的层级管理：在没有这个之前，存在的问题：
+# ElectronViewLayerManager is primarily used for layer management of Electron WebContentsView: Problems that existed before this:
 
-- 所有层级的使用都是通过调用window.contentview.addChildView(view)的方式来进行层级的控制（调用addChildView会逐步叠加，最后调用addChildView的view会覆盖在最上面，这导致了某些场景下，希望某个图层永远保持最顶层时，总会被一些意外view给覆盖）
-- 一些场景下，希望把某个view放到上面时，同时又需要保持其他窗口view在更上层时，需要同时对多个view调用多次addChildView，可读性非常差
+- All layer usage was controlled by calling window.contentview.addChildView(view) for layer control (calling addChildView would progressively stack, with the last called addChildView view covering the top, which led to scenarios where certain layers that were intended to always stay on top would be covered by some unexpected views)
+- In some scenarios, when wanting to put a certain view on top while also needing to keep other window views at higher layers, it was necessary to call addChildView multiple times on multiple views simultaneously, resulting in very poor readability
 
-# ElectronViewLayerManager大致介绍：
+# ElectronViewLayerManager Overview:
 
-- 每个window窗口都会存在一个viewLayerManager，所有的viewLayerManager都放在windowManager中，可通过调用windowManager.getViewLayerManager(window.id)来获取对应的viewLayerManager
-- 通过viewLayerManager可对当前window窗口的所有view进行统一管理，包括添加、移除、层级控制等操作
-- 后续所有view的添加，删除，层级控制请都用此api，不要再使用window.contentview.addChildView以及window.contentview.removeChildView等方法
+- Each window has a viewLayerManager, and all viewLayerManagers are stored in windowManager. You can get the corresponding viewLayerManager by calling windowManager.getViewLayerManager(window.id)
+- Through viewLayerManager, you can uniformly manage all views in the current window, including adding, removing, layer control and other operations
+- For all subsequent view additions, deletions, and layer control, please use this API and do not use methods like window.contentview.addChildView and window.contentview.removeChildView anymore
 
-# ElectronViewLayerManager使用方式：
+# ElectronViewLayerManager Usage:
 
-- 调用viewLayer的addView方法，将view添加到当前window窗口中，同时会将当前添加的view放在最上层
-- 调用viewLayer的removeView方法，将view从当前window窗口中移除
-- 调用viewLayer的setZIndex(view, zIndex)方法，可调整view的层级，zIndex越大，越靠前，但只调整view的层级，不会立即重排，当传入第三个参数为true时，会立即重排。适用于当需要同时调整多个view层级时，可一次性给多个view设置依次增大的zIndex，然后手动调用reload()方法，会立即根据zIndex重排层级
-- 可通过调用getMaxZIndex()方法，获取当前window窗口中所有view的最大zIndex,以便知道当需要让某个view保持在某个层级时，需要设置的zIndex值
-- 调用viewLayer的toBottom()方法，将view调整至最底层（需已经添加的view才可使用，即view必须之前调用过addView）
-- 调用viewLayer的toTop()方法，将view调整至最顶层（需已经添加的view才可使用，即view必须之前调用过addView）
-- 调用viewLayer的setKeepFrontView方法，将view永远保持在最上面，不受前面addView, toTop, setZIndex等方法的影响。此方法会将view永远保持在对顶层，不会被其他view的任何操作覆盖。适用于需要永远保持某个view一直在最顶层的场景，比如弹窗、提示框等。但需要注意的是，调用此方法后，view的层级就固定在最顶层了，不会再受其他方法的影响，需要手动调用cancelKeepFront方法取消保持在最上面，故，一定要记得适当的时候调用cancelKeepFront（setKeepFrontView不会改变view的zIndex值，只是临时调整到最顶层来，取消后，依然会回到原有层级）
-- 调用viewLayer的cancelKeepFront方法，取消view的保持在最上面，调用后，会回来原来Zindex值所在的层级位置
+- Call viewLayer's addView method to add a view to the current window and place the currently added view on the top layer
+- Call viewLayer's removeView method to remove a view from the current window
+- Call viewLayer's setZIndex(view, zIndex) method to adjust the view's layer. The larger the zIndex, the more forward it is, but it only adjusts the view's layer and will not immediately reorder. When the third parameter is passed as true, it will immediately reorder. This is suitable for when you need to adjust multiple view layers simultaneously - you can set incrementally increasing zIndex values for multiple views at once, then manually call the reload() method to immediately reorder layers according to zIndex
+- You can call the getMaxZIndex() method to get the maximum zIndex of all views in the current window, so you know what zIndex value to set when you need a certain view to stay at a certain layer
+- Call viewLayer's toBottom() method to move a view to the bottom layer (can only be used for views that have already been added, i.e., the view must have previously called addView)
+- Call viewLayer's toTop() method to move a view to the top layer (can only be used for views that have already been added, i.e., the view must have previously called addView)
+- Call viewLayer's setKeepFrontView method to keep a view always on top, unaffected by previous addView, toTop, setZIndex and other methods. This method will keep the view always on the top layer and will not be covered by any operations of other views. It is suitable for scenarios where you need to always keep a certain view at the top layer, such as pop-ups, tooltips, etc. However, note that after calling this method, the view's layer is fixed at the top layer and will no longer be affected by other methods. You need to manually call the cancelKeepFront method to cancel staying on top, so be sure to remember to call cancelKeepFront at the appropriate time (setKeepFrontView will not change the view's zIndex value, it just temporarily adjusts to the top layer, and after cancellation, it will still return to the original layer)
+- Call viewLayer's cancelKeepFront method to cancel the view's stay on top. After calling, it will return to the layer position where the original zIndex value is located
 
 ## API
-| 方法名 | 描述 | 类型 |
+| Method Name | Description | Type |
 |------|------|------|
-| addView    | 添加视图，并将视图放置在最顶层（无法覆盖keepFront的视图）| (view: WebContentsView, zIndex?: number) => void |
-| removeView | 移除试图 | (view: WebContentsView) => void |
-| setZIndex  | 设置试图层级 | (view: WebContentsView, zIndex: number, needLoad: boolean = false) => void |
-| toTop      | 将视图移到最顶层，并改变zIndex为最大值 | (view: WebContentsView) => void |
-| toBottom   | 将视图移到最底层，并改变zIndex为最小值 | (view: WebContentsView) => void |
-| reload     | 重排视图（根据zIndex从大到小重排）| () => void |
-| getMaxZIndex | 获取最大层级的ZIndex | () => number |
-| getMinZIndex | 获取最小层级的zIndex | () => number |
-| getTopView | 获取最高层级的View | () => WebContentsView |
-| getAllLayers | 获取所有视图 | () => WebContentsView[] |
-| setKeepFrontView | 临时将某个视图设置为最高层（不改变视图zIndex） | (view: WebContentsView) => void |
-| cancelKeepFrontView | 取消某个临时视图的最高层（还原为原本zIndex时的位置） | (view: WebContentsView) => void |
+| addView    | Add view and place the view on the top layer (cannot override keepFront views) | (view: WebContentsView, zIndex?: number) => void |
+| removeView | Remove view | (view: WebContentsView) => void |
+| setZIndex  | Set view layer | (view: WebContentsView, zIndex: number, needLoad: boolean = false) => void |
+| toTop      | Move view to the top layer and change zIndex to maximum value | (view: WebContentsView) => void |
+| toBottom   | Move view to the bottom layer and change zIndex to minimum value | (view: WebContentsView) => void |
+| reload     | Reorder views (reorder from largest to smallest zIndex) | () => void |
+| getMaxZIndex | Get the maximum layer zIndex | () => number |
+| getMinZIndex | Get the minimum layer zIndex | () => number |
+| getTopView | Get the highest layer view | () => WebContentsView |
+| getAllLayers | Get all views | () => WebContentsView[] |
+| setKeepFrontView | Temporarily set a view to the highest layer (does not change view zIndex) | (view: WebContentsView) => void |
+| cancelKeepFrontView | Cancel a temporary view's highest layer (restore to original zIndex position) | (view: WebContentsView) => void |
